@@ -6,5 +6,6 @@
 /.idea/vcs.xml
 
 __pycache__/
+.venv/
 .idea
 env
