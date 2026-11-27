@@ -1,8 +1,6 @@
 from typing import Annotated
 
-from fastapi import FastAPI, HTTPException, Path, Query, APIRouter
-
-app = FastAPI()
+from fastapi import HTTPException, Path, Query, APIRouter
 
 TODOS = [ {
     "id": 1,
@@ -21,8 +19,8 @@ TODOS = [ {
 
 router = APIRouter(prefix="/todos", tags=["todos"])
 
-@router.get("/", status_code=200)
-async def read_all_todos(priority: Annotated[int, Query(gt=0, lt=6)] = None, complete: Annotated[bool, Query()] = None):
+@router.get("", status_code=200)
+async def read_all_todos(priority: Annotated[int | None, Query(gt=0, lt=6)], complete: Annotated[bool | None, Query()]):
     filtered_todos = TODOS
     if priority is not None:
         filtered_todos = [todo for todo in filtered_todos if todo["priority"] == priority]
@@ -39,7 +37,7 @@ async def read_todo_by_id(todo_id: int = Path(gt=0)):
             return todo
     raise HTTPException(status_code=404, detail="Todo entry not found")
 
-@router.post("/create-todo", status_code=201)
+@router.post("/todo", status_code=201)
 async def create_todo(todo: dict):
     new_todo = {
         "title": todo["title"],
@@ -51,7 +49,7 @@ async def create_todo(todo: dict):
     TODOS.append(new_todo)
     return new_todo
 
-@router.put("/update-todo/{todo_id}", status_code=204)
+@router.put("/todo/{todo_id}", status_code=204)
 async def update_todo(todo: dict, todo_id: int = Path(gt=0)):
     todo_changed = False
     for i in range(len(TODOS)):
@@ -69,12 +67,9 @@ async def update_todo(todo: dict, todo_id: int = Path(gt=0)):
 
 @router.delete("/{todo_id}", status_code=204)
 async def delete_todo(todo_id: int = Path(gt=0)):
-    todo_changed = False
     for i in range(len(TODOS)):
         if TODOS[i]["id"] == todo_id:
             TODOS.pop(i)
-            todo_changed = True
             return
-    if not todo_changed:
-        raise HTTPException(status_code=404, detail="Todo entry not found")
+    raise HTTPException(status_code=404, detail="Todo entry not found")
     
